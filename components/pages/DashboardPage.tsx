@@ -12,6 +12,7 @@ export default function DashboardPage({ onNavigate }: DashboardPageProps) {
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [wholesalerSearch, setWholesalerSearch] = useState('');
 
   useEffect(() => {
     fetchDashboard();
@@ -152,7 +153,22 @@ export default function DashboardPage({ onNavigate }: DashboardPageProps) {
               View All →
             </button>
           </div>
-          {stats.wholesalerBalances.length === 0 ? (
+          <div className="filter-bar" style={{ marginBottom: '1rem' }}>
+            <div className="search-input-wrap">
+              <svg className="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <input
+                className="form-input"
+                placeholder="Search wholesalers…"
+                value={wholesalerSearch}
+                onChange={(e) => setWholesalerSearch(e.target.value)}
+              />
+            </div>
+          </div>
+          {stats.wholesalerBalances.filter((wb) => 
+            wb.wholesalerName.toLowerCase().includes(wholesalerSearch.toLowerCase())
+          ).length === 0 ? (
             <div className="empty-state">
               <div className="empty-state-icon">🏪</div>
               <div className="empty-state-title">No wholesalers yet</div>
@@ -171,7 +187,11 @@ export default function DashboardPage({ onNavigate }: DashboardPageProps) {
                   </tr>
                 </thead>
                 <tbody>
-                  {stats.wholesalerBalances.map((wb: WholesalerBalance, i: number) => (
+                  {stats.wholesalerBalances
+                    .filter((wb) => 
+                      wb.wholesalerName.toLowerCase().includes(wholesalerSearch.toLowerCase())
+                    )
+                    .map((wb: WholesalerBalance, i: number) => (
                     <tr key={i}>
                       <td>
                         <button
